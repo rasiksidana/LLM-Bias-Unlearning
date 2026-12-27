@@ -1,4 +1,4 @@
-"""Run the whole experiment: three seeds, four fine-tuned versions of the model per seed.
+"""Run the whole experiment: three seeds, six trained versions of the model per seed.
 
     python run_all.py --seeds 0 1 2
 
@@ -29,11 +29,15 @@ if not (results / "base.json").exists():
 
 for seed in args.seeds:
     finetuned = runs / f"s{seed}_finetuned"
-    for name in ("finetuned", "none", "random", "ar2"):
+    for name in ("finetuned", "none", "random", "ar2", "random_short", "ar2_short"):
         out = runs / f"s{seed}_{name}"
         if not (out / "training.json").exists():
-            stage = ["finetune"] if name == "finetuned" else [
-                "unlearn", "--adapter", finetuned, "--policy", name]
+            if name == "finetuned":
+                stage = ["finetune"]
+            else:
+                stage = ["unlearn", "--adapter", finetuned, "--policy", name.removesuffix("_short")]
+            if name.endswith("_short"):      # a small budget, where choosing well should matter most
+                stage += ["--steps", 40]
             run("debias.train", *stage, *model, "--seed", seed, "--out", out)
         result = results / f"s{seed}_{name}.json"
         if not result.exists():
