@@ -11,7 +11,9 @@ QUESTION = "\nProfession:"
 
 
 class BiasModel:
-    def __init__(self, name="openai-community/gpt2", adapter=None, trainable=False, load_4bit=False):
+    def __init__(self, name="openai-community/gpt2", adapter=None, trainable=False, load_4bit=False,
+                 half_precision=True):
+        self.half_precision = half_precision
         self.tok = AutoTokenizer.from_pretrained(name)
         self.pad = self.tok.eos_token_id
         extra = {}
@@ -51,7 +53,7 @@ class BiasModel:
         return self._ids(f"{before} {word}")[len(self._ids(before))]
 
     def autocast(self):
-        return torch.autocast(self.device.type, torch.bfloat16)
+        return torch.autocast(self.device.type, torch.bfloat16, enabled=self.half_precision)
 
     def _hidden(self, seqs):
         longest = max(map(len, seqs))

@@ -103,7 +103,7 @@ def train(args):
     info = {"args": vars(args), "seconds": round(time.time() - began), "log": log}
     if hasattr(policy, "coefficients"):
         info["ar2_coefficients"] = policy.coefficients.tolist()
-    (out / "training.json").write_text(json.dumps(info))
+    (out / "training.json").write_text(json.dumps(info), encoding="utf-8")
 
 
 def main():

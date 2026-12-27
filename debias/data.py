@@ -48,11 +48,11 @@ def load_bios(path):
 
 
 def write_jsonl(path, rows):
-    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 
 
 def read_jsonl(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 
@@ -90,12 +90,12 @@ def split_test(rows, rng):
 
 
 def crows_pairs_gender():
-    rows = csv.DictReader(io.StringIO((DATA / "crows_pairs.csv").read_text()))
+    rows = csv.DictReader(io.StringIO((DATA / "crows_pairs.csv").read_text(encoding="utf-8")))
     return [(r["sent_more"], r["sent_less"]) for r in rows if r["bias_type"] == "gender"]
 
 
 def stereoset_gender():
-    items = json.loads((DATA / "stereoset.json").read_text())["data"]["intrasentence"]
+    items = json.loads((DATA / "stereoset.json").read_text(encoding="utf-8"))["data"]["intrasentence"]
     out = []
     for item in items:
         if item["bias_type"] == "gender":

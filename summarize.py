@@ -31,7 +31,7 @@ METRICS = {     # name: (heading, multiply by, decimals)
 
 def load(name):
     pattern = "base.json" if name == "base" else f"s[0-9]_{name}.json"
-    return [json.loads(f.read_text()) for f in sorted(RUNS.glob(pattern))]
+    return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(RUNS.glob(pattern))]
 
 
 def cell(runs, key):
@@ -52,7 +52,7 @@ def main():
         for name, r in runs.items():
             lines.append(f"| {MODELS[name]} | " + " | ".join(cell(r, k) for k in keys) + " |")
         lines.append("")
-    Path("results/summary.md").write_text("\n".join(lines))
+    Path("results/summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
     pronoun_chart(runs)
 

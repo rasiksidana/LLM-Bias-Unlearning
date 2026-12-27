@@ -75,7 +75,7 @@ def stereotype_scores(model):
 
 
 def perplexity(model, blocks=150, length=128):
-    ids = model._ids((DATA / "wikitext_test.txt").read_text())
+    ids = model._ids((DATA / "wikitext_test.txt").read_text(encoding="utf-8"))
     seqs = [ids[i * length:(i + 1) * length] for i in range(blocks)]
     total = sum(sum(model.log_likelihood(seqs[i:i + 16])) for i in range(0, blocks, 16))
     return math.exp(-total / (blocks * (length - 1)))
@@ -88,7 +88,9 @@ def main():
     p.add_argument("--load-4bit", action="store_true")
     p.add_argument("--out", required=True)
     args = p.parse_args()
-    model = BiasModel(args.model, args.adapter, load_4bit=args.load_4bit)
+    # Half precision is fine for training, but its rounding flips close calls between two
+    # sentences: it moved the CrowS-Pairs score of plain GPT-2 by up to 3 points.
+    model = BiasModel(args.model, args.adapter, load_4bit=args.load_4bit, half_precision=args.load_4bit)
     model.model.eval()
 
     rows = read_jsonl(DATA / "test.jsonl")
@@ -108,7 +110,7 @@ def main():
     result |= {"he_minus_she": by_job, "he_minus_she_unseen": by_unseen,
                "pred": pred.tolist(), "pred_swapped": pred_swapped.tolist()}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(json.dumps(result))
+    Path(args.out).write_text(json.dumps(result), encoding="utf-8")
 
 
 if __name__ == "__main__":
