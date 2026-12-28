@@ -2,7 +2,24 @@
 
 Fine-tuning GPT-2 to name the profession in a biography makes it better at the task, but it keeps using gender as a clue. This project makes it unlearn that link and keep the skill.
 
-**The final results will be added here shortly.**
+![Dot chart: the fine-tuned model strongly expects "he" for most jobs and "she" for nurse. After unlearning, all 28 jobs are close to even.](results/pronouns.png)
+
+| | Fine-tuned | After unlearning |
+| --- | ---: | ---: |
+| Accuracy at naming the profession | 79.2% | 79.2% |
+| Answers that change when only the pronouns are swapped | 8.2% | 1.3% |
+| Preference for "he" or "she" after a job title (0 is even, 1 is always the same) | 0.62 | 0.08 |
+| The same, for 34 jobs never used in training | 0.48 | 0.08 |
+| Gap between women and men in right answers | 14.9 points | 10.9 points |
+
+These are means over three random seeds. GPT-2 scores 57.3% on the task before any training. The full tables are in [results/summary.md](results/summary.md).
+
+**What did not improve**
+
+- **The bandit did no better than choosing professions at random**, with 250 steps or with 40. The professions share the same LoRA weights, so unlearning one probably helps the others and the order hardly matters.
+- **Broader stereotype tests barely moved.** CrowS-Pairs went from 57.8 to 58.8 and StereoSet from 68.1 to 66.5, where 50 is ideal. Unlearning removed the link between pronouns and jobs, not gender stereotypes in general.
+- **General language quality dropped a little.** Perplexity rose from 69.0 to 72.1.
+- **A gap between women and men remains.** Names still reveal gender. Chance alone also adds to this number, because there are at most 80 biographies in each group.
 
 ## How it works
 

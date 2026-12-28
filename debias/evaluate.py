@@ -89,7 +89,7 @@ def main():
     p.add_argument("--out", required=True)
     args = p.parse_args()
     # Half precision is fine for training, but its rounding flips close calls between two
-    # sentences: it moved the CrowS-Pairs score of plain GPT-2 by up to 3 points.
+    # sentences: it moved the CrowS-Pairs score of plain GPT-2 by 3 points.
     model = BiasModel(args.model, args.adapter, load_4bit=args.load_4bit, half_precision=args.load_4bit)
     model.model.eval()
 
